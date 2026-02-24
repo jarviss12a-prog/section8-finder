@@ -77,9 +77,24 @@
   <!-- SEARCH CARD -->
   <div class="card">
     <h2>🔍 Property Search</h2>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div>
+        <label>State</label>
+        <select id="stateSelect" onchange="onStateChange()">
+          <option value="IN">Indiana</option>
+          <!-- More states coming soon -->
+        </select>
+      </div>
+      <div>
+        <label>County</label>
+        <select id="countySelect" onchange="onCountyChange()">
+          <option value="">— Select a County —</option>
+        </select>
+      </div>
+    </div>
     <div class="grid-3">
       <div>
-        <label>City or Zip Code</label>
+        <label>City or Zip Code <span style="color:#4a6080;font-size:0.75rem">(optional)</span></label>
         <input type="text" id="searchInput" placeholder="e.g. Portage or 46368">
       </div>
       <div>
@@ -445,26 +460,72 @@ let currentCounty = '';
 // ============================================================
 // SEARCH
 // ============================================================
+// ============================================================
+// STATE / COUNTY DROPDOWNS
+// ============================================================
+const COUNTIES_BY_STATE = {
+  IN: ["Adams","Allen","Bartholomew","Benton","Blackford","Boone","Brown","Carroll","Cass","Clark","Clay","Clinton","Crawford","Daviess","DeKalb","Dearborn","Decatur","Delaware","Dubois","Elkhart","Fayette","Floyd","Fountain","Franklin","Fulton","Gibson","Grant","Greene","Hamilton","Hancock","Harrison","Hendricks","Henry","Howard","Huntington","Jackson","Jasper","Jay","Jefferson","Jennings","Johnson","Knox","Kosciusko","LaGrange","LaPorte","Lake","Lawrence","Madison","Marion","Marshall","Martin","Miami","Monroe","Montgomery","Morgan","Newton","Noble","Ohio","Orange","Owen","Parke","Perry","Pike","Porter","Posey","Pulaski","Putnam","Randolph","Ripley","Rush","Scott","Shelby","Spencer","St. Joseph","Starke","Steuben","Sullivan","Switzerland","Tippecanoe","Tipton","Union","Vanderburgh","Vermillion","Vigo","Wabash","Warren","Warrick","Washington","Wayne","Wells","White","Whitley"]
+};
+
+function onStateChange() {
+  const state = document.getElementById('stateSelect').value;
+  const countySelect = document.getElementById('countySelect');
+  countySelect.innerHTML = '<option value="">— Select a County —</option>';
+  (COUNTIES_BY_STATE[state] || []).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c + ' County';
+    countySelect.appendChild(opt);
+  });
+}
+
+function onCountyChange() {
+  const county = document.getElementById('countySelect').value;
+  if (!county) return;
+  const br = parseInt(document.getElementById('brSelect').value);
+  const minP = document.getElementById('minPrice').value;
+  const maxP = document.getElementById('maxPrice').value;
+  const propType = document.getElementById('propType').value;
+  currentCounty = county;
+  updateFMR(county, br);
+  updateLinks(county, br, minP, maxP, propType);
+}
+
+// Init county dropdown on load
+window.addEventListener('DOMContentLoaded', () => onStateChange());
+
+// ============================================================
+// SEARCH
+// ============================================================
 function doSearch() {
   const raw = document.getElementById('searchInput').value.trim().toLowerCase();
+  const selectedCounty = document.getElementById('countySelect').value;
   const br = parseInt(document.getElementById('brSelect').value);
   const minP = document.getElementById('minPrice').value;
   const maxP = document.getElementById('maxPrice').value;
   const propType = document.getElementById('propType').value;
 
-  if (!raw) { alert('Please enter a city or zip code.'); return; }
+  // Can search by city/zip OR by county selection
+  if (!raw && !selectedCounty) { alert('Please enter a city or zip code, or select a county.'); return; }
 
-  currentCity = raw;
+  // If county is selected, use it directly; otherwise look up from city/zip
+  let county, searchCity;
+  if (selectedCounty) {
+    county = selectedCounty;
+    searchCity = raw || selectedCounty; // use city if entered, else county name
+  } else {
+    county = CITY_TO_COUNTY[raw] || CITY_TO_COUNTY[raw.replace(/\s+/g, ' ')];
+    searchCity = raw;
+  }
 
-  // Lookup county
-  const county = CITY_TO_COUNTY[raw] || CITY_TO_COUNTY[raw.replace(/\s+/g, ' ')];
+  currentCity = searchCity;
   currentCounty = county || null;
 
   // Update FMR
   updateFMR(county, br);
 
   // Update search links
-  updateLinks(raw, br, minP, maxP, propType);
+  updateLinks(searchCity, br, minP, maxP, propType);
 }
 
 function updateFMR(county, selectedBR) {
