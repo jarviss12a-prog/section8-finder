@@ -520,7 +520,7 @@ function onCountyChange() {
   const propType = document.getElementById('propType').value;
   currentCounty = county;
   updateFMR(county, br);
-  updateLinks(county, br, minP, maxP, propType);
+  updateLinks(county, br, minP, maxP, propType, true);
 }
 
 // Init on load handled at bottom of script
@@ -555,8 +555,8 @@ function doSearch() {
   // Update FMR
   updateFMR(county, br);
 
-  // Update search links
-  updateLinks(searchCity, br, minP, maxP, propType);
+  // Update search links (isCounty = true only when no city entered)
+  updateLinks(searchCity, br, minP, maxP, propType, selectedCounty && !raw);
 }
 
 function updateFMR(county, selectedBR) {
@@ -591,10 +591,13 @@ function updateFMR(county, selectedBR) {
   }
 }
 
-function updateLinks(city, br, minP, maxP, propType) {
+function updateLinks(city, br, minP, maxP, propType, isCounty) {
+  // Title-case with hyphens for Redfin (e.g. "henry county" → "Henry-County")
+  const toTitleHyphen = str => str.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
   const citySlug = city.replace(/\s+/g, '-');
   const cityPlus = city.replace(/\s+/g, '+');
   const cityUnderscore = city.replace(/\s+/g, '_');
+  const cityRedfin = isCounty ? toTitleHyphen(city) + '-County' : toTitleHyphen(city);
   const minBeds = Math.min(br, 4);
   const maxBeds = Math.min(br + (br >= 4 ? 2 : 0), 6); // 4BR searches up to 6
 
@@ -610,7 +613,7 @@ function updateLinks(city, br, minP, maxP, propType) {
     },
     {
       name: '🔴 Redfin',
-      url: `https://www.redfin.com/IN/${cityUnderscore}/filter/min-beds=${minBeds},max-beds=${minBeds},max-price=${maxP},min-price=${minP}`
+      url: `https://www.redfin.com/IN/${cityRedfin}/filter/min-beds=${minBeds},max-beds=${minBeds},max-price=${maxP},min-price=${minP}`
     },
     {
       name: '🏠 Realtor.com',
