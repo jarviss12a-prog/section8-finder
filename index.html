@@ -63,6 +63,23 @@
 
   .placeholder { color: #4a6080; font-size: 0.9rem; text-align: center; padding: 20px; }
   .badge { background: #c9a84c; color: #0d1b2a; font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+
+  .repair-category { margin-bottom: 16px; }
+  .repair-category-title { color: #8a9bb5; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #2a4060; }
+  .repair-item { display: grid; grid-template-columns: 24px 1fr 70px 110px 90px; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #1a2e45; }
+  .repair-item:last-child { border-bottom: none; }
+  .repair-item input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: #c9a84c; }
+  .repair-item label { font-size: 0.9rem; cursor: pointer; }
+  .repair-item .repair-qty { width: 100%; padding: 5px 8px; font-size: 0.85rem; text-align: center; }
+  .repair-item .repair-cost { width: 100%; padding: 5px 8px; font-size: 0.85rem; }
+  .repair-item .repair-subtotal { text-align: right; font-size: 0.85rem; color: #c9a84c; font-weight: 600; }
+  .repair-headers { display: grid; grid-template-columns: 24px 1fr 70px 110px 90px; gap: 10px; padding: 0 0 6px; }
+  .repair-headers span { font-size: 0.72rem; color: #4a6080; text-transform: uppercase; letter-spacing: 0.4px; }
+  .repair-headers span:last-child { text-align: right; }
+  @media(max-width:600px) {
+    .repair-item { grid-template-columns: 20px 1fr 55px 90px 70px; gap: 6px; }
+    .repair-headers { grid-template-columns: 20px 1fr 55px 90px 70px; gap: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -181,6 +198,21 @@
       </div>
     </div>
     <div class="roi-results" id="roiResults"></div>
+  </div>
+
+  <!-- REPAIRS & IMPROVEMENTS -->
+  <div class="card">
+    <h2>🔧 Repairs &amp; Improvements Estimator</h2>
+    <div id="repairCategories"></div>
+    <div style="margin-top:16px;background:#0d1b2a;border-radius:10px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="color:#8a9bb5;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">Total Repair Estimate</div>
+          <div id="repairTotal" style="font-size:1.6rem;font-weight:700;color:#c9a84c;">$0</div>
+        </div>
+        <button class="btn btn-outline" onclick="pushRepairToROI()">➕ Add to ROI Calculator</button>
+      </div>
+    </div>
   </div>
 
   <!-- AREA TOOLS -->
@@ -491,8 +523,7 @@ function onCountyChange() {
   updateLinks(county, br, minP, maxP, propType);
 }
 
-// Init county dropdown on load
-window.addEventListener('DOMContentLoaded', () => onStateChange());
+// Init on load handled at bottom of script
 
 // ============================================================
 // SEARCH
@@ -671,6 +702,122 @@ function openCrime() {
 function openListing() {
   window.open('https://www.affordablehousing.com/landlords', '_blank');
 }
+
+// ============================================================
+// REPAIRS & IMPROVEMENTS
+// ============================================================
+const REPAIR_DATA = [
+  {
+    category: '🏠 Interior',
+    items: [
+      { name: 'Fresh Paint (per room)',       low: 300,   high: 800   },
+      { name: 'Carpet (per room)',             low: 500,   high: 1500  },
+      { name: 'LVP / Hardwood (per room)',    low: 800,   high: 2500  },
+      { name: 'Drywall Repair (per room)',    low: 200,   high: 600   },
+      { name: 'Interior Door (each)',         low: 150,   high: 400   },
+      { name: 'Bathroom Remodel (basic)',     low: 2000,  high: 8000  },
+      { name: 'Kitchen Remodel (basic)',      low: 5000,  high: 20000 },
+      { name: 'Ceiling Fan (each)',           low: 100,   high: 300   },
+    ]
+  },
+  {
+    category: '🏗️ Exterior',
+    items: [
+      { name: 'Roof Replacement',             low: 5000,  high: 15000 },
+      { name: 'Siding Repair / Replace',      low: 3000,  high: 12000 },
+      { name: 'Window (each)',                low: 300,   high: 800   },
+      { name: 'Entry Door',                   low: 500,   high: 2000  },
+      { name: 'Gutters',                      low: 500,   high: 2000  },
+      { name: 'Driveway / Concrete',          low: 1000,  high: 5000  },
+      { name: 'Landscaping / Cleanup',        low: 300,   high: 2000  },
+      { name: 'Fence (full)',                 low: 1500,  high: 6000  },
+    ]
+  },
+  {
+    category: '⚙️ Systems',
+    items: [
+      { name: 'HVAC Replacement',             low: 4000,  high: 12000 },
+      { name: 'Water Heater',                 low: 800,   high: 2000  },
+      { name: 'Electrical Panel Upgrade',     low: 1500,  high: 5000  },
+      { name: 'Plumbing Repairs',             low: 500,   high: 3000  },
+      { name: 'Insulation',                   low: 1000,  high: 4000  },
+    ]
+  },
+  {
+    category: '🍽️ Appliances',
+    items: [
+      { name: 'Refrigerator',                 low: 600,   high: 1500  },
+      { name: 'Stove / Range',                low: 400,   high: 1000  },
+      { name: 'Dishwasher',                   low: 400,   high: 800   },
+      { name: 'Washer / Dryer',               low: 600,   high: 1500  },
+      { name: 'Microwave',                    low: 100,   high: 300   },
+    ]
+  }
+];
+
+function buildRepairSection() {
+  const el = document.getElementById('repairCategories');
+  let html = '';
+  REPAIR_DATA.forEach((cat, ci) => {
+    html += `<div class="repair-category">
+      <div class="repair-category-title">${cat.category}</div>
+      <div class="repair-headers">
+        <span></span><span>Item</span><span style="text-align:center">Qty</span><span>Cost Each ($)</span><span style="text-align:right">Subtotal</span>
+      </div>`;
+    cat.items.forEach((item, ii) => {
+      const id = `r_${ci}_${ii}`;
+      const avg = Math.round((item.low + item.high) / 2);
+      html += `<div class="repair-item">
+        <input type="checkbox" id="${id}_chk" onchange="calcRepairs()">
+        <label for="${id}_chk">${item.name}</label>
+        <input type="number" class="repair-qty" id="${id}_qty" value="1" min="1" oninput="calcRepairs()">
+        <input type="number" class="repair-cost" id="${id}_cost" value="${avg}" oninput="calcRepairs()" placeholder="~$${avg}">
+        <div class="repair-subtotal" id="${id}_sub">—</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+function calcRepairs() {
+  let total = 0;
+  REPAIR_DATA.forEach((cat, ci) => {
+    cat.items.forEach((item, ii) => {
+      const id = `r_${ci}_${ii}`;
+      const chk = document.getElementById(`${id}_chk`);
+      const qty = parseFloat(document.getElementById(`${id}_qty`).value) || 0;
+      const cost = parseFloat(document.getElementById(`${id}_cost`).value) || 0;
+      const sub = document.getElementById(`${id}_sub`);
+      if (chk.checked && qty > 0 && cost > 0) {
+        const subtotal = qty * cost;
+        total += subtotal;
+        sub.textContent = '$' + subtotal.toLocaleString();
+      } else {
+        sub.textContent = '—';
+      }
+    });
+  });
+  document.getElementById('repairTotal').textContent = '$' + total.toLocaleString();
+}
+
+function pushRepairToROI() {
+  const totalText = document.getElementById('repairTotal').textContent.replace(/[$,]/g, '');
+  const total = parseFloat(totalText) || 0;
+  if (total === 0) { alert('Select some repair items first.'); return; }
+  const purchaseInput = document.getElementById('purchasePrice');
+  const current = parseFloat(purchaseInput.value) || 0;
+  purchaseInput.value = current + total;
+  calcROI();
+  document.getElementById('purchasePrice').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  alert(`$${total.toLocaleString()} in repairs added to purchase price in the ROI Calculator.`);
+}
+
+// Init repair section on load
+window.addEventListener('DOMContentLoaded', () => {
+  onStateChange();
+  buildRepairSection();
+});
 </script>
 </body>
 </html>
