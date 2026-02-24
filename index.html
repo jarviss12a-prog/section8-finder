@@ -507,11 +507,11 @@ function updateLinks(city, br, minP, maxP) {
   const links = [
     {
       name: '🟡 Zillow',
-      url: `https://www.zillow.com/homes/for_sale/IN/${citySlug}/?beds-min=${minBeds}&price-max=${maxP}&price-min=${minP}`
+      url: `https://www.zillow.com/${citySlug}-in/?beds-min=${minBeds}&price-max=${maxP}&price-min=${minP}`
     },
     {
       name: '🔴 Redfin',
-      url: `https://www.redfin.com/city/IN/${citySlug}/homes-for-sale?min_beds=${minBeds}&max_price=${maxP}&min_price=${minP}`
+      url: `https://www.redfin.com/IN/${cityUnderscore}/filter/min-beds=${minBeds},max-price=${maxP},min-price=${minP}`
     },
     {
       name: '🏠 Realtor.com',
