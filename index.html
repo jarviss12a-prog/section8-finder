@@ -602,14 +602,21 @@ function updateLinks(city, br, minP, maxP, propType, isCounty) {
   const maxBeds = Math.min(br + (br >= 4 ? 2 : 0), 6); // 4BR searches up to 6
 
   // Property type params per site
-  const zillowType = propType === 'house' ? '&homeType=Houses' : propType === 'multi' ? '&homeType=MultiFamily' : propType === 'condo' ? '&homeType=Condos' : '';
   const realtorType = propType === 'house' ? '/type-single-family-home' : propType === 'multi' ? '/type-multi-family' : propType === 'condo' ? '/type-condo-townhome' : '';
   const truliaType = propType === 'house' ? 'SINGLE-FAMILY_HOME' : propType === 'multi' ? 'MULTI-FAMILY' : propType === 'condo' ? 'CONDO-TOWNHOME' : '';
+
+  // Zillow requires JSON searchQueryState for filters to actually work
+  const zillowHomeTypes = propType === 'house' ? ['SINGLE_FAMILY'] : propType === 'multi' ? ['MULTI_FAMILY'] : propType === 'condo' ? ['CONDO','TOWNHOUSE'] : ['SINGLE_FAMILY','MULTI_FAMILY','CONDO','TOWNHOUSE'];
+  const zillowState = JSON.stringify({ filterState: {
+    price: { min: parseInt(minP), max: parseInt(maxP) },
+    beds: { min: minBeds, max: br >= 5 ? 6 : minBeds },
+    homeType: { value: zillowHomeTypes }
+  }});
 
   const links = [
     {
       name: '🟡 Zillow',
-      url: `https://www.zillow.com/${citySlug}-in/?beds-min=${minBeds}&beds-max=${br >= 5 ? 6 : minBeds}&price-max=${maxP}&price-min=${minP}${zillowType}`
+      url: `https://www.zillow.com/${citySlug}-in/?searchQueryState=${encodeURIComponent(zillowState)}`
     },
     {
       name: '🔴 Redfin',
