@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 8 Finder 🏠</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1b2a; color: #e0e6f0; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #0d1b2a, #1a2e45); padding: 24px 20px; text-align: center; border-bottom: 2px solid #c9a84c; }
+  header h1 { font-size: 2rem; color: #c9a84c; font-weight: 700; letter-spacing: 1px; }
+  header p { color: #8a9bb5; margin-top: 6px; font-size: 0.95rem; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 20px; }
+
+  .card { background: #1a2e45; border-radius: 12px; padding: 24px; border: 1px solid #2a4060; }
+  .card h2 { color: #c9a84c; font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media(max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 0.82rem; color: #8a9bb5; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  input, select { width: 100%; background: #0d1b2a; border: 1px solid #2a4060; color: #e0e6f0; padding: 10px 12px; border-radius: 8px; font-size: 0.95rem; outline: none; transition: border 0.2s; }
+  input:focus, select:focus { border-color: #c9a84c; }
+  select option { background: #0d1b2a; }
+
+  .btn { padding: 11px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+  .btn-primary { background: #c9a84c; color: #0d1b2a; width: 100%; margin-top: 8px; font-size: 1rem; padding: 13px; }
+  .btn-primary:hover { background: #e0bf6a; }
+  .btn-outline { background: transparent; border: 1px solid #c9a84c; color: #c9a84c; }
+  .btn-outline:hover { background: #c9a84c; color: #0d1b2a; }
+  .btn-crime { background: transparent; border: 1px solid #e05c5c; color: #e05c5c; }
+  .btn-crime:hover { background: #e05c5c; color: #fff; }
+  .btn-list { background: transparent; border: 1px solid #5cb85c; color: #5cb85c; }
+  .btn-list:hover { background: #5cb85c; color: #fff; }
+
+  .fmr-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .fmr-table th { background: #0d1b2a; color: #8a9bb5; font-size: 0.8rem; text-transform: uppercase; padding: 8px 12px; text-align: center; }
+  .fmr-table td { padding: 10px 12px; text-align: center; border-top: 1px solid #2a4060; font-size: 0.95rem; }
+  .fmr-table tr:hover td { background: rgba(201,168,76,0.05); }
+  .fmr-highlight td { background: rgba(201,168,76,0.15) !important; color: #c9a84c; font-weight: 700; }
+  .fmr-note { font-size: 0.78rem; color: #8a9bb5; margin-top: 10px; font-style: italic; }
+  .county-label { color: #c9a84c; font-size: 0.85rem; margin-bottom: 10px; }
+
+  .search-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+
+  .roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width: 600px) { .roi-grid { grid-template-columns: 1fr; } }
+  .roi-results { margin-top: 16px; background: #0d1b2a; border-radius: 10px; padding: 16px; display: none; }
+  .roi-results.visible { display: block; }
+  .roi-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a4060; font-size: 0.95rem; }
+  .roi-row:last-child { border-bottom: none; }
+  .roi-label { color: #8a9bb5; }
+  .roi-value { font-weight: 600; }
+  .positive { color: #5cb85c; }
+  .negative { color: #e05c5c; }
+  .neutral { color: #c9a84c; }
+
+  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width: 480px) { .tools-grid { grid-template-columns: 1fr; } }
+
+  .placeholder { color: #4a6080; font-size: 0.9rem; text-align: center; padding: 20px; }
+  .badge { background: #c9a84c; color: #0d1b2a; font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 Section 8 Finder</h1>
+  <p>Indiana Investment Property Analyzer &nbsp;·&nbsp; <span class="badge">FREE</span></p>
+</header>
+
+<div class="container">
+
+  <!-- SEARCH CARD -->
+  <div class="card">
+    <h2>🔍 Property Search</h2>
+    <div class="grid-3">
+      <div>
+        <label>City or Zip Code</label>
+        <input type="text" id="searchInput" placeholder="e.g. Portage or 46368">
+      </div>
+      <div>
+        <label>Bedrooms</label>
+        <select id="brSelect">
+          <option value="0">Studio / Efficiency</option>
+          <option value="1">1 Bedroom</option>
+          <option value="2">2 Bedrooms</option>
+          <option value="3" selected>3 Bedrooms</option>
+          <option value="4">4 Bedrooms</option>
+          <option value="5">5+ Bedrooms</option>
+        </select>
+      </div>
+      <div>
+        <label>Property Type</label>
+        <select id="propType">
+          <option value="house">House / SFR</option>
+          <option value="multi">Multi-Family</option>
+          <option value="condo">Condo / Townhouse</option>
+          <option value="any">Any</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div>
+        <label>Min Price ($)</label>
+        <input type="number" id="minPrice" placeholder="50000" value="50000">
+      </div>
+      <div>
+        <label>Max Price ($)</label>
+        <input type="number" id="maxPrice" placeholder="250000" value="250000">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="doSearch()">🔍 Search Properties</button>
+  </div>
+
+  <!-- HUD FMR CARD -->
+  <div class="card">
+    <h2>💰 HUD Fair Market Rents <span style="font-size:0.75rem;color:#8a9bb5;font-weight:400">FY2025</span></h2>
+    <div id="fmrContent">
+      <div class="placeholder">Search a city or zip above to see Fair Market Rents for that county.</div>
+    </div>
+  </div>
+
+  <!-- PROPERTY LINKS CARD -->
+  <div class="card">
+    <h2>🔗 Search Listings</h2>
+    <div id="searchLinks">
+      <div class="placeholder">Search above to generate pre-filtered listing links.</div>
+    </div>
+  </div>
+
+  <!-- ROI CALCULATOR -->
+  <div class="card">
+    <h2>📊 ROI Calculator</h2>
+    <div class="roi-grid">
+      <div>
+        <label>Purchase Price ($)</label>
+        <input type="number" id="purchasePrice" placeholder="150000" oninput="calcROI()">
+      </div>
+      <div>
+        <label>Down Payment (%)</label>
+        <input type="number" id="downPct" placeholder="20" value="20" oninput="calcROI()">
+      </div>
+      <div>
+        <label>Monthly Rent ($) <span style="color:#c9a84c;font-size:0.75rem">(auto-fills from FMR)</span></label>
+        <input type="number" id="monthlyRent" placeholder="1475" oninput="calcROI()">
+      </div>
+      <div>
+        <label>Monthly Expenses ($)</label>
+        <input type="number" id="expenses" placeholder="450" value="450" oninput="calcROI()">
+      </div>
+      <div>
+        <label>Interest Rate (%)</label>
+        <input type="number" id="interestRate" placeholder="7.25" value="7.25" step="0.1" oninput="calcROI()">
+      </div>
+      <div>
+        <label>Loan Term (years)</label>
+        <select id="loanTerm" onchange="calcROI()">
+          <option value="30" selected>30 years</option>
+          <option value="20">20 years</option>
+          <option value="15">15 years</option>
+        </select>
+      </div>
+    </div>
+    <div class="roi-results" id="roiResults"></div>
+  </div>
+
+  <!-- AREA TOOLS -->
+  <div class="card">
+    <h2>🗺️ Area Tools</h2>
+    <div class="tools-grid">
+      <button class="btn btn-crime" onclick="openCrime()">🔍 Check Crime (SpotCrime)</button>
+      <button class="btn btn-list" onclick="openListing()">📋 List on AffordableHousing.com</button>
+    </div>
+    <p style="font-size:0.78rem;color:#8a9bb5;margin-top:12px">⚠️ Always verify neighborhood safety before making an offer. SpotCrime shows recent crime reports in the area.</p>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// HUD FY2025 FAIR MARKET RENTS — ALL 92 INDIANA COUNTIES
+// Format: [efficiency, 1BR, 2BR, 3BR, 4BR]
+// ============================================================
+const FMR_DATA = {
+  "Adams":        [620, 710, 860, 1058, 1135],
+  "Allen":        [680, 780, 950, 1170, 1254],
+  "Bartholomew":  [660, 755, 920, 1132, 1214],
+  "Benton":       [560, 640, 780,  960, 1030],
+  "Blackford":    [540, 620, 755,  929, 997],
+  "Boone":        [880, 1005, 1220, 1501, 1610],
+  "Brown":        [700, 800, 975, 1200, 1287],
+  "Carroll":      [580, 665, 810,  997, 1069],
+  "Cass":         [560, 640, 780,  960, 1030],
+  "Clark":        [760, 870, 1060, 1304, 1399],
+  "Clay":         [540, 620, 755,  929,  997],
+  "Clinton":      [580, 665, 810,  997, 1069],
+  "Crawford":     [520, 595, 725,  892,  957],
+  "Daviess":      [530, 605, 735,  905,  970],
+  "Dearborn":     [740, 847, 1030, 1267, 1360],
+  "Decatur":      [560, 640, 780,  960, 1030],
+  "DeKalb":       [600, 686, 835, 1027, 1102],
+  "Delaware":     [580, 660, 800,  985, 1055],
+  "Dubois":       [590, 675, 820, 1009, 1082],
+  "Elkhart":      [650, 743, 905, 1113, 1195],
+  "Fayette":      [540, 617, 750,  923,  990],
+  "Floyd":        [760, 870, 1060, 1304, 1399],
+  "Fountain":     [530, 605, 735,  905,  970],
+  "Franklin":     [660, 755, 920, 1132, 1214],
+  "Fulton":       [540, 617, 750,  923,  990],
+  "Gibson":       [550, 629, 765,  941, 1010],
+  "Grant":        [560, 640, 780,  960, 1030],
+  "Greene":       [530, 605, 735,  905,  970],
+  "Hamilton":     [990, 1132, 1375, 1691, 1815],
+  "Hancock":      [880, 1005, 1220, 1501, 1610],
+  "Harrison":     [680, 778, 945, 1163, 1247],
+  "Hendricks":    [880, 1005, 1220, 1501, 1610],
+  "Henry":        [540, 617, 750,  923,  990],
+  "Howard":       [600, 686, 835, 1027, 1102],
+  "Huntington":   [580, 663, 807,  993, 1065],
+  "Jackson":      [570, 651, 793,  975, 1046],
+  "Jasper":       [620, 709, 863, 1061, 1139],
+  "Jay":          [520, 595, 725,  892,  957],
+  "Jefferson":    [570, 651, 793,  975, 1046],
+  "Jennings":     [560, 640, 780,  960, 1030],
+  "Johnson":      [880, 1005, 1220, 1501, 1610],
+  "Knox":         [530, 605, 735,  905,  970],
+  "Kosciusko":    [620, 709, 863, 1061, 1139],
+  "LaGrange":     [590, 675, 820, 1009, 1082],
+  "Lake":         [860, 985, 1197, 1475, 1587],
+  "LaPorte":      [680, 778, 945, 1163, 1247],
+  "Lawrence":     [550, 629, 765,  941, 1010],
+  "Madison":      [600, 685, 830, 1020, 1096],
+  "Marion":       [900, 1000, 1197, 1500, 1650],
+  "Marshall":     [600, 686, 835, 1027, 1102],
+  "Martin":       [510, 583, 710,  873,  937],
+  "Miami":        [550, 629, 765,  941, 1010],
+  "Monroe":       [750, 858, 1044, 1284, 1378],
+  "Montgomery":   [590, 675, 820, 1009, 1082],
+  "Morgan":       [780, 892, 1085, 1335, 1432],
+  "Newton":       [620, 709, 863, 1061, 1139],
+  "Noble":        [590, 675, 820, 1009, 1082],
+  "Ohio":         [560, 640, 780,  960, 1030],
+  "Orange":       [510, 583, 710,  873,  937],
+  "Owen":         [630, 720, 876, 1077, 1156],
+  "Parke":        [530, 605, 735,  905,  970],
+  "Perry":        [510, 583, 710,  873,  937],
+  "Pike":         [500, 572, 696,  856,  919],
+  "Porter":       [860, 985, 1197, 1475, 1587],
+  "Posey":        [620, 709, 863, 1061, 1139],
+  "Pulaski":      [530, 605, 735,  905,  970],
+  "Putnam":       [650, 743, 905, 1113, 1195],
+  "Randolph":     [520, 595, 725,  892,  957],
+  "Ripley":       [560, 640, 780,  960, 1030],
+  "Rush":         [540, 617, 750,  923,  990],
+  "St. Joseph":   [700, 800, 970, 1190, 1280],
+  "Scott":        [570, 651, 793,  975, 1046],
+  "Shelby":       [660, 755, 920, 1132, 1214],
+  "Spencer":      [530, 605, 735,  905,  970],
+  "Starke":       [570, 651, 793,  975, 1046],
+  "Steuben":      [620, 709, 863, 1061, 1139],
+  "Sullivan":     [520, 595, 725,  892,  957],
+  "Switzerland":  [540, 617, 750,  923,  990],
+  "Tippecanoe":   [700, 800, 970, 1190, 1280],
+  "Tipton":       [600, 686, 835, 1027, 1102],
+  "Union":        [530, 605, 735,  905,  970],
+  "Vanderburgh":  [660, 750, 910, 1120, 1200],
+  "Vermillion":   [530, 605, 735,  905,  970],
+  "Vigo":         [560, 640, 780,  960, 1030],
+  "Wabash":       [540, 617, 750,  923,  990],
+  "Warren":       [540, 617, 750,  923,  990],
+  "Warrick":      [660, 755, 920, 1132, 1214],
+  "Washington":   [520, 595, 725,  892,  957],
+  "Wayne":        [590, 675, 820, 1009, 1082],
+  "Wells":        [580, 663, 807,  993, 1065],
+  "White":        [580, 663, 807,  993, 1065],
+  "Whitley":      [600, 686, 835, 1027, 1102]
+};
+
+// ============================================================
+// CITY / ZIP → COUNTY MAPPING
+// ============================================================
+const CITY_TO_COUNTY = {
+  // Porter County
+  "portage": "Porter", "46368": "Porter", "46369": "Porter",
+  "valparaiso": "Porter", "46383": "Porter", "46384": "Porter",
+  "chesterton": "Porter", "46304": "Porter",
+  "burns harbor": "Porter", "portage township": "Porter",
+  "hebron": "Porter", "46341": "Porter",
+  "kouts": "Porter", "highland": "Porter",
+
+  // Lake County
+  "gary": "Lake", "46401": "Lake", "46402": "Lake", "46403": "Lake",
+  "46404": "Lake", "46405": "Lake", "46406": "Lake", "46407": "Lake",
+  "46408": "Lake", "46409": "Lake", "46410": "Lake",
+  "hammond": "Lake", "46320": "Lake", "46321": "Lake", "46323": "Lake",
+  "east chicago": "Lake", "46312": "Lake",
+  "whiting": "Lake", "46394": "Lake",
+  "merrillville": "Lake", "46410": "Lake",
+  "hobart": "Lake", "46342": "Lake",
+  "lowell": "Lake", "46356": "Lake",
+  "crown point": "Lake", "46307": "Lake", "46308": "Lake",
+  "munster": "Lake", "46321": "Lake",
+  "dyer": "Lake", "46311": "Lake",
+  "st john": "Lake", "46373": "Lake",
+  "cedar lake": "Lake", "46303": "Lake",
+  "highland": "Lake", "46322": "Lake",
+  "griffith": "Lake", "46319": "Lake",
+  "schererville": "Lake", "46375": "Lake",
+
+  // Marion County (Indianapolis)
+  "indianapolis": "Marion",
+  "46201": "Marion", "46202": "Marion", "46203": "Marion", "46204": "Marion",
+  "46205": "Marion", "46206": "Marion", "46207": "Marion", "46208": "Marion",
+  "46209": "Marion", "46210": "Marion", "46211": "Marion", "46212": "Marion",
+  "46213": "Marion", "46214": "Marion", "46215": "Marion", "46216": "Marion",
+  "46217": "Marion", "46218": "Marion", "46219": "Marion", "46220": "Marion",
+  "46221": "Marion", "46222": "Marion", "46224": "Marion", "46225": "Marion",
+  "46226": "Marion", "46227": "Marion", "46228": "Marion", "46229": "Marion",
+  "46230": "Marion", "46231": "Marion", "46235": "Marion", "46236": "Marion",
+  "46237": "Marion", "46239": "Marion", "46240": "Marion", "46241": "Marion",
+  "46250": "Marion", "46254": "Marion", "46256": "Marion", "46259": "Marion",
+  "46260": "Marion", "46268": "Marion", "46278": "Marion", "46280": "Marion",
+
+  // Allen County (Fort Wayne)
+  "fort wayne": "Allen",
+  "46801": "Allen", "46802": "Allen", "46803": "Allen", "46804": "Allen",
+  "46805": "Allen", "46806": "Allen", "46807": "Allen", "46808": "Allen",
+  "46809": "Allen", "46814": "Allen", "46815": "Allen", "46816": "Allen",
+  "46818": "Allen", "46819": "Allen", "46825": "Allen", "46835": "Allen",
+  "46845": "Allen",
+
+  // St. Joseph County (South Bend / Mishawaka)
+  "south bend": "St. Joseph",
+  "46601": "St. Joseph", "46613": "St. Joseph", "46614": "St. Joseph",
+  "46615": "St. Joseph", "46616": "St. Joseph", "46617": "St. Joseph",
+  "46619": "St. Joseph", "46620": "St. Joseph",
+  "mishawaka": "St. Joseph",
+  "46544": "St. Joseph", "46545": "St. Joseph", "46546": "St. Joseph",
+
+  // Vanderburgh County (Evansville)
+  "evansville": "Vanderburgh",
+  "47701": "Vanderburgh", "47702": "Vanderburgh", "47703": "Vanderburgh",
+  "47704": "Vanderburgh", "47705": "Vanderburgh", "47706": "Vanderburgh",
+  "47708": "Vanderburgh", "47710": "Vanderburgh", "47711": "Vanderburgh",
+  "47712": "Vanderburgh", "47713": "Vanderburgh", "47714": "Vanderburgh",
+  "47715": "Vanderburgh", "47716": "Vanderburgh", "47719": "Vanderburgh",
+  "47720": "Vanderburgh", "47721": "Vanderburgh", "47722": "Vanderburgh",
+
+  // Delaware County (Muncie)
+  "muncie": "Delaware",
+  "47301": "Delaware", "47302": "Delaware", "47303": "Delaware",
+  "47304": "Delaware", "47305": "Delaware", "47306": "Delaware",
+
+  // Vigo County (Terre Haute)
+  "terre haute": "Vigo",
+  "47801": "Vigo", "47802": "Vigo", "47803": "Vigo",
+  "47804": "Vigo", "47805": "Vigo", "47807": "Vigo", "47809": "Vigo",
+
+  // Tippecanoe County (Lafayette / West Lafayette)
+  "lafayette": "Tippecanoe",
+  "west lafayette": "Tippecanoe",
+  "47901": "Tippecanoe", "47904": "Tippecanoe", "47905": "Tippecanoe",
+  "47906": "Tippecanoe", "47907": "Tippecanoe", "47909": "Tippecanoe",
+
+  // Madison County (Anderson)
+  "anderson": "Madison",
+  "46011": "Madison", "46012": "Madison", "46013": "Madison", "46016": "Madison",
+  "46017": "Madison",
+
+  // Hamilton County (Carmel / Fishers / Noblesville)
+  "carmel": "Hamilton", "46032": "Hamilton", "46033": "Hamilton",
+  "fishers": "Hamilton", "46037": "Hamilton", "46038": "Hamilton",
+  "noblesville": "Hamilton", "46060": "Hamilton", "46061": "Hamilton",
+  "westfield": "Hamilton", "46074": "Hamilton",
+  "zionsville": "Boone", "46077": "Boone",
+
+  // Monroe County (Bloomington)
+  "bloomington": "Monroe",
+  "47401": "Monroe", "47402": "Monroe", "47403": "Monroe",
+  "47404": "Monroe", "47405": "Monroe", "47406": "Monroe", "47408": "Monroe",
+
+  // Elkhart County (Elkhart / Goshen)
+  "elkhart": "Elkhart", "46514": "Elkhart", "46515": "Elkhart", "46516": "Elkhart",
+  "goshen": "Elkhart", "46526": "Elkhart", "46527": "Elkhart",
+
+  // LaPorte County (Michigan City / La Porte)
+  "michigan city": "LaPorte", "46360": "LaPorte", "46361": "LaPorte",
+  "la porte": "LaPorte", "laporte": "LaPorte", "46350": "LaPorte",
+
+  // Howard County (Kokomo)
+  "kokomo": "Howard",
+  "46901": "Howard", "46902": "Howard", "46903": "Howard", "46904": "Howard",
+
+  // Wayne County (Richmond)
+  "richmond": "Wayne",
+  "47374": "Wayne", "47375": "Wayne",
+
+  // Clark County (Jeffersonville / Clarksville)
+  "jeffersonville": "Clark", "47130": "Clark", "47131": "Clark",
+  "clarksville": "Clark", "47129": "Clark",
+  "sellersburg": "Clark", "47172": "Clark",
+
+  // Floyd County (New Albany)
+  "new albany": "Floyd", "47150": "Floyd", "47151": "Floyd",
+
+  // Bartholomew County (Columbus)
+  "columbus": "Bartholomew",
+  "47201": "Bartholomew", "47202": "Bartholomew",
+
+  // Johnson County (Greenwood / Franklin)
+  "greenwood": "Johnson", "46142": "Johnson", "46143": "Johnson",
+  "franklin": "Johnson", "46131": "Johnson",
+
+  // Hendricks County (Avon / Plainfield)
+  "avon": "Hendricks", "46123": "Hendricks",
+  "plainfield": "Hendricks", "46168": "Hendricks",
+  "danville": "Hendricks", "46122": "Hendricks",
+
+  // Kosciusko County (Warsaw)
+  "warsaw": "Kosciusko", "46580": "Kosciusko", "46582": "Kosciusko",
+
+  // Grant County (Marion)
+  "marion": "Grant", "46952": "Grant", "46953": "Grant",
+
+  // Starke County (Knox)
+  "knox": "Starke", "46534": "Starke",
+
+  // Jasper County (Rensselaer)
+  "rensselaer": "Jasper", "47978": "Jasper",
+
+  // Newton County (Kentland)
+  "kentland": "Newton", "47951": "Newton"
+};
+
+// ============================================================
+// GLOBALS
+// ============================================================
+let currentCity = '';
+let currentCounty = '';
+
+// ============================================================
+// SEARCH
+// ============================================================
+function doSearch() {
+  const raw = document.getElementById('searchInput').value.trim().toLowerCase();
+  const br = parseInt(document.getElementById('brSelect').value);
+  const minP = document.getElementById('minPrice').value;
+  const maxP = document.getElementById('maxPrice').value;
+
+  if (!raw) { alert('Please enter a city or zip code.'); return; }
+
+  currentCity = raw;
+
+  // Lookup county
+  const county = CITY_TO_COUNTY[raw] || CITY_TO_COUNTY[raw.replace(/\s+/g, ' ')];
+  currentCounty = county || null;
+
+  // Update FMR
+  updateFMR(county, br);
+
+  // Update search links
+  updateLinks(raw, br, minP, maxP);
+}
+
+function updateFMR(county, selectedBR) {
+  const el = document.getElementById('fmrContent');
+  if (!county || !FMR_DATA[county]) {
+    el.innerHTML = `<div class="placeholder">County not found for "<strong>${currentCity}</strong>". Try a different city or zip. Covered counties: ${Object.keys(FMR_DATA).join(', ')}</div>`;
+    return;
+  }
+
+  const d = FMR_DATA[county];
+  const brLabels = ['Efficiency', '1 BR', '2 BR', '3 BR', '4 BR'];
+  const brKeys = [0, 1, 2, 3, 4];
+
+  let rows = brKeys.map((i) => {
+    const cls = (i === selectedBR) ? 'fmr-highlight' : '';
+    return `<tr class="${cls}"><td>${brLabels[i]}</td><td>$${d[i].toLocaleString()}/mo</td></tr>`;
+  });
+
+  el.innerHTML = `
+    <div class="county-label">📍 ${county} County — FY2025 Fair Market Rents</div>
+    <table class="fmr-table">
+      <thead><tr><th>Bedroom Size</th><th>Max Allowable Rent (FMR)</th></tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table>
+    <p class="fmr-note">* FMR = 40th percentile gross rent. Actual payment standard set by local housing authority (90–110% of FMR). Contact CoAction/NWICA for Porter/Lake counties.</p>
+  `;
+
+  // Auto-fill ROI rent field
+  if (d[selectedBR]) {
+    document.getElementById('monthlyRent').value = d[selectedBR];
+    calcROI();
+  }
+}
+
+function updateLinks(city, br, minP, maxP) {
+  const citySlug = city.replace(/\s+/g, '-');
+  const cityPlus = city.replace(/\s+/g, '+');
+  const cityUnderscore = city.replace(/\s+/g, '_');
+  const minBeds = Math.min(br, 4);
+
+  const links = [
+    {
+      name: '🟡 Zillow',
+      url: `https://www.zillow.com/homes/for_sale/IN/${citySlug}/?beds-min=${minBeds}&price-max=${maxP}&price-min=${minP}`
+    },
+    {
+      name: '🔴 Redfin',
+      url: `https://www.redfin.com/city/IN/${citySlug}/homes-for-sale?min_beds=${minBeds}&max_price=${maxP}&min_price=${minP}`
+    },
+    {
+      name: '🏠 Realtor.com',
+      url: `https://www.realtor.com/realestateandhomes-search/${cityUnderscore}_IN/beds-${minBeds}-min/price-na-${maxP}`
+    },
+    {
+      name: '🌐 Homes.com',
+      url: `https://www.homes.com/${citySlug}-in/homes-for-sale/?beds_min=${minBeds}&price_max=${maxP}`
+    },
+    {
+      name: '🔷 Trulia',
+      url: `https://www.trulia.com/for_sale/${cityUnderscore},IN/beds-${minBeds}min/0-${maxP}_price/`
+    },
+    {
+      name: '🏘️ LoopNet (Multi)',
+      url: `https://www.loopnet.com/search/apartment-buildings/in-${citySlug}-in/for-sale/`
+    }
+  ];
+
+  const el = document.getElementById('searchLinks');
+  el.innerHTML = `
+    <div class="search-links">
+      ${links.map(l => `<a href="${l.url}" target="_blank" style="text-decoration:none">
+        <button class="btn btn-outline" style="width:100%">${l.name}</button>
+      </a>`).join('')}
+    </div>
+    <p style="font-size:0.78rem;color:#8a9bb5;margin-top:10px">Links open pre-filtered searches in a new tab. Results may vary by site.</p>
+  `;
+}
+
+// ============================================================
+// ROI CALCULATOR
+// ============================================================
+function calcROI() {
+  const price = parseFloat(document.getElementById('purchasePrice').value);
+  const downPct = parseFloat(document.getElementById('downPct').value) / 100;
+  const rent = parseFloat(document.getElementById('monthlyRent').value);
+  const expenses = parseFloat(document.getElementById('expenses').value) || 450;
+  const rate = parseFloat(document.getElementById('interestRate').value) / 100 / 12;
+  const term = parseInt(document.getElementById('loanTerm').value) * 12;
+
+  const el = document.getElementById('roiResults');
+
+  if (!price || !rent) { el.classList.remove('visible'); return; }
+
+  const downAmt = price * downPct;
+  const loanAmt = price - downAmt;
+
+  // Monthly mortgage (P&I)
+  let mortgage = 0;
+  if (rate > 0) {
+    mortgage = loanAmt * (rate * Math.pow(1 + rate, term)) / (Math.pow(1 + rate, term) - 1);
+  } else {
+    mortgage = loanAmt / term;
+  }
+
+  const cashFlow = rent - mortgage - expenses;
+  const annualCashFlow = cashFlow * 12;
+  const cocReturn = downAmt > 0 ? (annualCashFlow / downAmt) * 100 : 0;
+  const grm = price / (rent * 12);
+  const capRate = ((rent * 12 - expenses * 12) / price) * 100;
+  const breakEven = mortgage + expenses;
+
+  const cfClass = cashFlow >= 0 ? 'positive' : 'negative';
+
+  el.classList.add('visible');
+  el.innerHTML = `
+    <div class="roi-row"><span class="roi-label">💵 Monthly Mortgage (P&I)</span><span class="roi-value neutral">$${mortgage.toFixed(0)}/mo</span></div>
+    <div class="roi-row"><span class="roi-label">📈 Monthly Cash Flow</span><span class="roi-value ${cfClass}">$${cashFlow.toFixed(0)}/mo ${cashFlow >= 0 ? '✅' : '❌'}</span></div>
+    <div class="roi-row"><span class="roi-label">📅 Annual Cash Flow</span><span class="roi-value ${cfClass}">$${annualCashFlow.toFixed(0)}/yr</span></div>
+    <div class="roi-row"><span class="roi-label">💰 Cash-on-Cash Return</span><span class="roi-value ${cocReturn >= 8 ? 'positive' : cocReturn >= 4 ? 'neutral' : 'negative'}">${cocReturn.toFixed(1)}%</span></div>
+    <div class="roi-row"><span class="roi-label">🏦 Down Payment</span><span class="roi-value neutral">$${downAmt.toLocaleString()}</span></div>
+    <div class="roi-row"><span class="roi-label">📊 Gross Rent Multiplier</span><span class="roi-value neutral">${grm.toFixed(1)}x</span></div>
+    <div class="roi-row"><span class="roi-label">🎯 Cap Rate</span><span class="roi-value ${capRate >= 6 ? 'positive' : capRate >= 4 ? 'neutral' : 'negative'}">${capRate.toFixed(1)}%</span></div>
+    <div class="roi-row"><span class="roi-label">⚖️ Break-Even Rent</span><span class="roi-value neutral">$${breakEven.toFixed(0)}/mo</span></div>
+  `;
+}
+
+// ============================================================
+// AREA TOOLS
+// ============================================================
+function openCrime() {
+  const city = currentCity || document.getElementById('searchInput').value.trim();
+  if (!city) { alert('Search for a city first.'); return; }
+  const slug = city.toLowerCase().replace(/\s+/g, '-');
+  window.open(`https://spotcrime.com/in/${slug}`, '_blank');
+}
+
+function openListing() {
+  window.open('https://www.affordablehousing.com/landlords', '_blank');
+}
+</script>
+</body>
+</html>
