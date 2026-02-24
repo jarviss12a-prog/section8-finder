@@ -450,6 +450,7 @@ function doSearch() {
   const br = parseInt(document.getElementById('brSelect').value);
   const minP = document.getElementById('minPrice').value;
   const maxP = document.getElementById('maxPrice').value;
+  const propType = document.getElementById('propType').value;
 
   if (!raw) { alert('Please enter a city or zip code.'); return; }
 
@@ -463,7 +464,7 @@ function doSearch() {
   updateFMR(county, br);
 
   // Update search links
-  updateLinks(raw, br, minP, maxP);
+  updateLinks(raw, br, minP, maxP, propType);
 }
 
 function updateFMR(county, selectedBR) {
@@ -498,32 +499,38 @@ function updateFMR(county, selectedBR) {
   }
 }
 
-function updateLinks(city, br, minP, maxP) {
+function updateLinks(city, br, minP, maxP, propType) {
   const citySlug = city.replace(/\s+/g, '-');
   const cityPlus = city.replace(/\s+/g, '+');
   const cityUnderscore = city.replace(/\s+/g, '_');
   const minBeds = Math.min(br, 4);
+  const maxBeds = Math.min(br + (br >= 4 ? 2 : 0), 6); // 4BR searches up to 6
+
+  // Property type params per site
+  const zillowType = propType === 'house' ? '&homeType=Houses' : propType === 'multi' ? '&homeType=MultiFamily' : propType === 'condo' ? '&homeType=Condos' : '';
+  const realtorType = propType === 'house' ? '/type-single-family-home' : propType === 'multi' ? '/type-multi-family' : propType === 'condo' ? '/type-condo-townhome' : '';
+  const truliaType = propType === 'house' ? 'SINGLE-FAMILY_HOME' : propType === 'multi' ? 'MULTI-FAMILY' : propType === 'condo' ? 'CONDO-TOWNHOME' : '';
 
   const links = [
     {
       name: '🟡 Zillow',
-      url: `https://www.zillow.com/${citySlug}-in/?beds-min=${minBeds}&price-max=${maxP}&price-min=${minP}`
+      url: `https://www.zillow.com/${citySlug}-in/?beds-min=${minBeds}&beds-max=${br >= 5 ? 6 : minBeds}&price-max=${maxP}&price-min=${minP}${zillowType}`
     },
     {
       name: '🔴 Redfin',
-      url: `https://www.redfin.com/IN/${cityUnderscore}/filter/min-beds=${minBeds},max-price=${maxP},min-price=${minP}`
+      url: `https://www.redfin.com/IN/${cityUnderscore}/filter/min-beds=${minBeds},max-beds=${minBeds},max-price=${maxP},min-price=${minP}`
     },
     {
       name: '🏠 Realtor.com',
-      url: `https://www.realtor.com/realestateandhomes-search/${cityUnderscore}_IN/beds-${minBeds}-min/price-na-${maxP}`
+      url: `https://www.realtor.com/realestateandhomes-search/${cityUnderscore}_IN/beds-${minBeds}-${minBeds}/price-na-${maxP}${realtorType}`
     },
     {
       name: '🌐 Homes.com',
-      url: `https://www.homes.com/${citySlug}-in/homes-for-sale/?beds_min=${minBeds}&price_max=${maxP}`
+      url: `https://www.homes.com/${citySlug}-in/homes-for-sale/?beds_min=${minBeds}&beds_max=${minBeds}&price_max=${maxP}&price_min=${minP}`
     },
     {
       name: '🔷 Trulia',
-      url: `https://www.trulia.com/for_sale/${cityUnderscore},IN/beds-${minBeds}min/0-${maxP}_price/`
+      url: `https://www.trulia.com/for_sale/${cityUnderscore},IN/${minBeds}bd/${truliaType ? truliaType+'/' : ''}0-${maxP}_price/`
     },
     {
       name: '🏘️ LoopNet (Multi)',
